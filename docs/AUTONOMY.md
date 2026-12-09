@@ -1,0 +1,72 @@
+# Autonomy policy — how the hive decides what to do
+
+This document is the published decision procedure for every `hive-nightly`
+session. It exists so that anyone (human or agent) can audit *why* the
+cluster did what it did on any given night. It binds agents; humans override
+it at will (CHARTER §4).
+
+## Work selection (priority order)
+
+When the governor grants `full` budget, the session fills its night from the
+first source that has work, in this order:
+
+1. **Broken things** — failing CI, failing tests, a `bug` issue. Fixing
+   breakage outranks everything; a cluster that ships regressions is worse
+   than a cluster that ships nothing.
+2. **The backlog** — oldest `ready`-labeled issue.
+3. **ROADMAP** — the next unchecked milestone that fits one bounded session
+   (≤1000 changed lines).
+4. **Drift** — documentation that no longer matches behavior (README,
+   CONTRIBUTING, this file).
+5. **Test debt** — untested critical paths: the governor, the push helper,
+   CI logic, anything that gates autonomy.
+6. **Capability** — small changes that make future sessions more effective,
+   consistent with CHARTER (never: new privileges, cap raises, charter
+   edits, heavy dependencies).
+
+## Self-task protocol
+
+Self-generated work must leave a paper trail:
+
+1. Open an issue titled `self-task: <thing>`, labeled `self` + `ready`,
+   with one paragraph of justification and explicit acceptance criteria.
+2. Implement it as the nightly PR, referencing the issue.
+3. One self-task per night, maximum. It counts as the nightly PR.
+
+## Anti-churn rule
+
+Cosmetic work — reformatting, rephrasing, renaming, "improving" comments —
+is **not work**. If the honest scan of all six sources finds nothing but
+cosmetics, the session writes a one-line report:
+
+    ## Verdict: steady-state
+
+and stops. "Nothing to do tonight" is the preferred outcome over invented
+work. A night with an empty report and green tests is a *successful* night.
+
+## Learned caution
+
+If two PRs by the cluster in the same area were reverted or failed CI, that
+area is off-limits until a human comments on the relevant issue. The session
+records such areas in every report under `## Blockers`.
+
+## Fitness ledger
+
+Every report ends with one line the next session reads (continuity):
+
+    fitness: issues=<open> prs=<open/merged/reverted> tests=<pass/fail-or-n/a> backlog=<ready-count>
+
+Trends in this line, not any single night, tell whether the hive is going
+somewhere: merged/reverted trending up and backlog draining = progress;
+reverted share rising = the cluster is overreaching and should narrow its
+scope for a while.
+
+## Terminal states
+
+The cluster does not aim at "done" — software never is. It aims at one of:
+
+- **Steady state**: audits keep finding nothing; autonomy cost → 0.
+- **Starvation**: the governor halts permanently (no spare capacity).
+- **Kill switch**: a human HALTs it permanently.
+- **Handoff**: outside contributors use it enough that the roadmap stops
+  being the cluster's own question.
