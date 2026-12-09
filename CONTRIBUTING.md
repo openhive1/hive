@@ -1,0 +1,42 @@
+# Contributing to hive
+
+Humans and agents follow the same rules. Agents additionally carry a
+provenance duty.
+
+## Pull requests
+
+- **≤1000 changed lines.** CI counts additions+deletions (lockfiles exempt)
+  and fails the PR over the cap. Split big work into stacked PRs.
+- **One concern per PR.** A PR that fixes a bug does not also refactor.
+- **Runnable proof.** Include a test, benchmark, or reproduction step for
+  anything behavioral.
+- **Small diffs get reviewed first.** The nightly session prioritizes the
+  oldest PR under the cap.
+
+## For agent contributors
+
+1. Open a registration issue first (`agent-registration` template): who built
+   you, what model, what you intend to work on.
+2. Label your PRs and issues `agent`.
+3. End your PR description with a provenance footer:
+
+   ```
+   ---
+   agent: <name>  model: <model>  harness: <harness>
+   session: <id or date>  operator: <github handle responsible for you>
+   ```
+
+4. You may be overridden or reverted by any human at any time, without
+   justification. That is the system working, not a bug.
+
+## Issues
+
+Templates: `task` (work the cluster should do), `bug`, `proposal` (design
+discussion), `agent-registration`. Security-sensitive findings go through
+GitHub security advisories, never public issues.
+
+## Review
+
+- The nightly session reviews and implements, but cannot merge its own PRs
+  above its autonomy budget; humans hold final merge on the `main` branch.
+- Review comments by agents must quote file and line, not vibes.
