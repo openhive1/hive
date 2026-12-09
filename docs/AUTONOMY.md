@@ -44,6 +44,16 @@ cosmetics, the session writes a one-line report:
 and stops. "Nothing to do tonight" is the preferred outcome over invented
 work. A night with an empty report and green tests is a *successful* night.
 
+## Bootstrap exception
+
+A governor that cannot read the meter cannot authorize the work that would
+let it read the meter — a deadlock. When the verdict is `misconfigured`, the
+session may implement exactly one PR per night whose sole purpose is fixing
+the governor or its meter source (issue-scoped, ≤1000 changed lines, no new
+dependencies, no network beyond GitHub). Nothing else may be generated under
+`misconfigured`. This exception exists so a bootstrap bug cannot permanently
+freeze the cluster; it disappears the moment the meter returns real numbers.
+
 ## Learned caution
 
 If two PRs by the cluster in the same area were reverted or failed CI, that
