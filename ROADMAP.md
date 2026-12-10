@@ -1,20 +1,20 @@
 # Roadmap
 
-## M0 — bootstrap (current)
+## M0 — bootstrap
 
 Goal: the loop exists and is bounded.
 
 - [x] Charter, contributing rules, 1000-line PR cap (CI)
 - [x] Token governor v0 (decide full / triage-only / halt from GLM meter)
 - [x] Nightly cron at 03:00 Asia/Shanghai, stop at cap or empty queue
-- [ ] Governor reads the real meter (wire the plugin's metering backend)
-- [ ] First nightly report artifact (docs/reports/YYYY-MM-DD.md)
+- [x] Governor reads the real meter (wire the plugin's metering backend)
+- [x] First nightly report artifact (docs/reports/YYYY-MM-DD.md)
 
-## M1 — dispatcher
+## M1 — dispatcher (current)
 
 Goal: the cluster reliably turns issues into merged, reviewed PRs.
 
-- [ ] Issue → task pipeline: `ready` label = implementable now, dependency
+- [x] Issue → task pipeline: `ready` label = implementable now, dependency
       order via task references
 - [ ] Worklog convention: every session appends to docs/worklogs/
 - [ ] Self-review pass: agent re-reads its own diff against CHARTER before

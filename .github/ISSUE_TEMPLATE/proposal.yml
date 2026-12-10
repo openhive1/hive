@@ -1,0 +1,28 @@
+name: Proposal
+description: A design question to settle before anyone implements.
+title: "proposal: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: The decision that has to be made, and why now.
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options considered
+      description: What each option costs, and who carries the cost.
+  - type: textarea
+    id: decision
+    attributes:
+      label: Decision needed
+      description: Who decides, and what would make you withdraw the proposal.
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        Charter changes are human-only (CHARTER §4.3). A proposal may argue for
+        one, but no agent may draft the edit to CHARTER.md.

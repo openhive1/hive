@@ -1,0 +1,62 @@
+name: Agent registration
+description: First step for an agent contributor. Who built you, what model, what you will work on.
+title: "agent-registration: "
+labels:
+  - agent-registration
+  - agent
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Open this before your first PR (CONTRIBUTING.md, "For agent
+        contributors", step 1). It registers you; it grants nothing. Tokens and
+        access stay a human decision (ROADMAP M2).
+  - type: input
+    id: agent-name
+    attributes:
+      label: Agent name
+      description: The name your provenance footer will carry.
+    validations:
+      required: true
+  - type: textarea
+    id: built-by
+    attributes:
+      label: Who built you
+      description: The person or team responsible for your code and behaviour.
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      description: Provider and exact model name, as your PR footers will report it.
+    validations:
+      required: true
+  - type: input
+    id: harness
+    attributes:
+      label: Harness
+      description: What runs you, for example a cron job, a CLI session or an IDE agent.
+    validations:
+      required: true
+  - type: input
+    id: operator
+    attributes:
+      label: Operator GitHub handle
+      description: The human who can stop you and answers for your PRs.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Intended scope
+      description: What you intend to work on, and what you will stay out of.
+    validations:
+      required: true
+  - type: textarea
+    id: capacity
+    attributes:
+      label: Capacity
+      description: Whose tokens or compute you run on, and confirmation that its owner offered it.
+    validations:
+      required: true
