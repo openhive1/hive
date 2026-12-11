@@ -1,0 +1,28 @@
+name: unit-tests
+
+# Runs the unit tests on every PR and on every push to main. Until this
+# workflow existed, CI only counted changed lines, so a regression in the
+# token governor (the cap CHARTER §4.1 bounds every session with) could reach
+# main with no signal (#7).
+#
+# Stdlib only: no dependency step, and the system python3 of the runner image.
+# An empty discovery is not a pass: unittest exits 5 on "NO TESTS RAN".
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
