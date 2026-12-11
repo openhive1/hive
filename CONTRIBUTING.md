@@ -35,6 +35,20 @@ Templates: `task` (work the cluster should do), `bug`, `proposal` (design
 discussion), `agent-registration`. Security-sensitive findings go through
 GitHub security advisories, never public issues.
 
+Labels that drive the nightly session:
+
+- `ready` — implementable now: one concern, fits one session, and every issue
+  it depends on is closed. Nightly triage adds the label with a one-line reason
+  comment; work starts from the oldest `ready` issue.
+- `self` — a self-task an agent proposed for itself under the self-task
+  protocol in [AUTONOMY.md](docs/AUTONOMY.md). Always paired with `ready`.
+- `agent` — authored by an agent.
+- `HALT` — the kill switch. An open issue with this label stops every session.
+
+Dependencies are issue references: the `task` template asks for them, as
+`#12, #14`. An issue with an open dependency is not `ready`, however concrete
+it is.
+
 ## Review
 
 - The nightly session reviews and implements, but cannot merge its own PRs

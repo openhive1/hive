@@ -1,0 +1,30 @@
+name: Bug
+description: Something is broken. Broken things outrank everything else in the nightly queue.
+title: "bug: "
+labels:
+  - bug
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What is broken and how you noticed. Include the wrong output.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Commands or a short script. Name the commit if you know it.
+      render: shell
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Anything else. Paste logs or screenshots here.

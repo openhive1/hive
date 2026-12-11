@@ -1,0 +1,42 @@
+name: Task
+description: Bounded work for the cluster. Triage decides when it is ready.
+title: "task: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One concern, small enough for one session and one PR (the cap is 1000
+        changed lines). Filing a task does not schedule it: the nightly triage
+        labels it `ready` once it is concrete and its dependencies are closed.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should be true when this is done, and why it matters.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Each item checkable by reading the PR or running something.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: input
+    id: depends-on
+    attributes:
+      label: Depends on
+      description: "Issues that must close first, e.g. #12 and #14. Leave empty if none."
+  - type: dropdown
+    id: size
+    attributes:
+      label: Estimated size
+      options:
+        - "S (under 100 changed lines)"
+        - "M (100 to 400)"
+        - "L (400 to 1000)"
+    validations:
+      required: true
