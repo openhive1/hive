@@ -40,7 +40,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 FULL_BELOW = 25.0
-TRIAGE_BELOW = 61.0
+TRIAGE_BELOW = 60.0
 EXIT = {"full": 0, "triage-only": 3, "halt": 4, "misconfigured": 2}
 
 # Meter source: the GLM coding-plan monitor API that backs the provider's web
