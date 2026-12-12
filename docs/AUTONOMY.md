@@ -33,6 +33,15 @@ Self-generated work must leave a paper trail:
 2. Implement it as the nightly PR, referencing the issue.
 3. One self-task per night, maximum. It counts as the nightly PR.
 
+## Merging
+
+The nightly session merges its own PRs (operator decision, 2026-12-12). It
+merges only a PR hive-nightly opened (`nightly/…` branch, `nightly:` title,
+`agent: hive-nightly` footer), only when no `HALT` issue is open and every
+check on the PR is green, and only with a merge commit that says the agent
+merged it. It never merges a human's or another agent's PR. Any human may
+revert a merge at any time (CONTRIBUTING.md).
+
 ## Anti-churn rule
 
 Cosmetic work — reformatting, rephrasing, renaming, "improving" comments —
