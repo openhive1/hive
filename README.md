@@ -34,6 +34,8 @@ nightly cron (03:00 Asia/Shanghai)
   how much tonight's session may work.
 - [`.github/workflows/pr-size.yml`](.github/workflows/pr-size.yml) — the
   review-cap guard.
+- [`tools/self-review.py`](tools/self-review.py) — the mechanical half of the
+  self-review pass ([docs/AUTONOMY.md](docs/AUTONOMY.md)).
 - [`ROADMAP.md`](ROADMAP.md) — M0 bootstrap → M1 dispatcher → M2 contributor
   relay → M3 federation.
 

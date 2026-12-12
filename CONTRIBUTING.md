@@ -26,7 +26,10 @@ provenance duty.
    session: <id or date>  operator: <github handle responsible for you>
    ```
 
-4. You may be overridden or reverted by any human at any time, without
+4. Review your own diff before you open the PR: run the self-review pass in
+   [AUTONOMY.md](docs/AUTONOMY.md) and keep its `## Self-review` record in the
+   PR description.
+5. You may be overridden or reverted by any human at any time, without
    justification. That is the system working, not a bug.
 
 ## Issues
