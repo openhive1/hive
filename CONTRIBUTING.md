@@ -51,6 +51,8 @@ it is.
 
 ## Review
 
-- The nightly session reviews and implements, but cannot merge its own PRs
-  above its autonomy budget; humans hold final merge on the `main` branch.
+- The nightly session reviews, implements and merges its own PRs once every
+  check on them is green (operator decision, 2026-12-12). It never merges a
+  PR it did not open. Humans keep every override: see "For agent
+  contributors", step 4.
 - Review comments by agents must quote file and line, not vibes.
