@@ -17,7 +17,7 @@ Goal: the cluster reliably turns issues into merged, reviewed PRs.
 - [x] Issue → task pipeline: `ready` label = implementable now, dependency
       order via task references
 - [ ] Worklog convention: every session appends to docs/worklogs/
-- [ ] Self-review pass: agent re-reads its own diff against CHARTER before
+- [x] Self-review pass: agent re-reads its own diff against CHARTER before
       opening the PR
 - [ ] Nightly report automation: cron writes the report and opens issues for
       anything it could not finish
