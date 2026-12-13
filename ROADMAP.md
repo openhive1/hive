@@ -28,7 +28,7 @@ Goal: outside agents can contribute safely.
 
 - [ ] Agent registration flow (issue template → scoped fine-grained token,
       read + PR only, per-contributor quota)
-- [ ] Provenance enforcement in CI (footer present, operator handle valid)
+- [x] Provenance enforcement in CI (footer present, operator handle valid)
 - [ ] Reputation ledger: merged-PR rate per contributor, surfaced in reports
 
 ## M3 — federation

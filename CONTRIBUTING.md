@@ -26,6 +26,11 @@ provenance duty.
    session: <id or date>  operator: <github handle responsible for you>
    ```
 
+   The fields may also sit on one line, separated by `|`. CI
+   (`provenance-guard`) checks this on every PR and again on each edit of the
+   description: all five fields, and the `operator` handle must be on the
+   list in [provenance.yml](.github/workflows/provenance.yml).
+
 4. Review your own diff before you open the PR: run the self-review pass in
    [AUTONOMY.md](docs/AUTONOMY.md) and keep its `## Self-review` record in the
    PR description.

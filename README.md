@@ -36,6 +36,9 @@ nightly cron (03:00 Asia/Shanghai)
   review-cap guard.
 - [`tools/self-review.py`](tools/self-review.py) — the mechanical half of the
   self-review pass ([docs/AUTONOMY.md](docs/AUTONOMY.md)).
+- [`tools/check-pr-provenance.py`](tools/check-pr-provenance.py), run by
+  [`.github/workflows/provenance.yml`](.github/workflows/provenance.yml) —
+  the provenance footer, checked in CI on the PR as GitHub holds it.
 - [`ROADMAP.md`](ROADMAP.md) — M0 bootstrap → M1 dispatcher → M2 contributor
   relay → M3 federation.
 
