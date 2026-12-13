@@ -1,0 +1,46 @@
+name: provenance-guard
+
+# CHARTER §3.2: an agent contribution carries a provenance footer. The
+# self-review pass reads the footer in the description file before the PR
+# exists (tools/self-review.py). This check reads the description as GitHub
+# holds it: on open, on every push and whenever the description is edited,
+# so an edit that drops or mangles the footer fails a check (ROADMAP M2).
+#
+# The description is untrusted input. It reaches the script through the
+# environment and a JSON file, never through the shell or a `run:` expression.
+# Stdlib only: no dependency step, the system python3 of the runner image.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  provenance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # The handles an agent footer may name as `operator` (CONTRIBUTING.md,
+      # step 3). Naming one is a human decision: the list lives in this file,
+      # so a PR that edits it is a workflow change, which the self-review
+      # record must name.
+      OPERATORS: innocentius
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract the PR description and labels
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          python3 - <<'EOF'
+          import json, os
+          payload = {"body": os.environ["PR_BODY"], "labels": json.loads(os.environ["PR_LABELS"])}
+          with open(os.path.join(os.environ["RUNNER_TEMP"], "pr.json"), "w", encoding="utf-8") as fh:
+              json.dump(payload, fh)
+          EOF
+
+      - name: Check the provenance footer
+        run: python3 tools/check-pr-provenance.py --pr "$RUNNER_TEMP/pr.json" --operators "$OPERATORS"

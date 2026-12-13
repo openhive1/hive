@@ -33,11 +33,19 @@ from __future__ import annotations
 
 import argparse
 import ast
+import importlib.util
 import re
 import subprocess
 import sys
 from collections import Counter, namedtuple
 from pathlib import Path, PurePosixPath
+
+# One definition of the provenance footer for both gates: this tool reads it
+# before the PR exists, provenance-guard (CI) reads it after.
+_PROVENANCE = importlib.util.spec_from_file_location(
+    "check_pr_provenance", Path(__file__).with_name("check-pr-provenance.py"))
+provenance = importlib.util.module_from_spec(_PROVENANCE)
+_PROVENANCE.loader.exec_module(provenance)
 
 CAP = 1000  # CHARTER §4.1
 # What pr-size-guard passes to `git diff --numstat`, so the size here is the size CI counts.
@@ -73,16 +81,15 @@ INSTALL = re.compile(r"^\s*(?:sudo\s+)?(?:pip3?|npm|pnpm|yarn|apt-get|apt|brew|c
 MANIFESTS = ("requirements.txt", "requirements-dev.txt", "pyproject.toml", "package.json",
              "go.mod", "Cargo.toml", "Gemfile", "Pipfile", "setup.py", "setup.cfg")
 RULES_DOCS = ("AUTONOMY.md", "CONTRIBUTING.md")
-GATES = ("push.sh", "token-governor.py", "self-review.py")
+GATES = ("push.sh", "token-governor.py", "self-review.py", "check-pr-provenance.py")
 QUIET = {"rules": "no rules doc changed", "workflow": "no workflow changed",
          "gate": "no gate script changed", "roadmap": "ROADMAP.md untouched",
          "hosts": "no new host in the added lines", "deps": "no new dependency",
          "tests-removed": "no test removed"}
-FOOTER_FIELDS = ("agent", "model", "harness", "session", "operator")
+FOOTER_FIELDS = provenance.FIELDS
 SECTIONS = ("§1", "§2", "§3", "§4", "§5")  # the five CHARTER.md sections
 RECORD_HEADING = re.compile(r"^##\s+self-review\b", re.IGNORECASE)
 HEADING = re.compile(r"^#{1,2}\s")
-FIELD = re.compile(r"^\s*([\w-]+):\s*(.*?)\s*$")
 HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
 
 Finding = namedtuple("Finding", "level check detail")  # level: PASS | ATTENTION | FAIL
@@ -310,15 +317,9 @@ def record_section(body: str) -> str | None:
 
 
 def footer_finding(body: str, model: str | None) -> Finding:
-    lines = body.splitlines()
-    separators = [i for i, line in enumerate(lines) if line.strip() == "---"]
-    fields: dict[str, str] = {}
-    problems = [] if separators else ["no `---` line starts the footer"]
-    for line in lines[separators[-1] + 1:] if separators else []:
-        for part in line.split("|"):
-            field = FIELD.match(part)
-            if field and field.group(1) not in fields:
-                fields[field.group(1)] = field.group(2)
+    block = provenance.footer(body)
+    fields = provenance.fields(block) if block is not None else {}
+    problems = [] if block is not None else ["no `---` line starts the footer"]
     for name in FOOTER_FIELDS:
         value = fields.get(name, "")
         if not value:

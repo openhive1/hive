@@ -292,7 +292,8 @@ class AttentionTests(RepoCase):
 
     def test_rules_docs_gate_scripts_and_roadmap_are_flagged(self):
         for path, check in (("docs/AUTONOMY.md", "rules"), ("CONTRIBUTING.md", "rules"),
-                            ("ROADMAP.md", "roadmap"), ("tools/push.sh", "gate")):
+                            ("ROADMAP.md", "roadmap"), ("tools/push.sh", "gate"),
+                            ("tools/check-pr-provenance.py", "gate")):
             with self.subTest(path=path):
                 self.write(path, "more\n")
                 self.commit()
@@ -316,6 +317,10 @@ class PrDescriptionTests(RepoCase):
         finding = self.check("footer", body=pr_body(model="glm-x"), model="glm-y")
         self.assertEqual(finding.level, "FAIL")
         self.assertIn("'glm-x'", finding.detail)
+
+    def test_the_two_line_footer_of_contributing_passes(self):
+        body = "Closes #1\n\n---\nagent: t  model: m-1  harness: hermes cron\nsession: s  operator: o\n"
+        self.assertEqual(self.check("footer", body=body).level, "PASS")
 
     def test_the_record_covers_every_charter_section(self):
         record = [f"- §{n}: read." for n in (1, 2, 4)]
