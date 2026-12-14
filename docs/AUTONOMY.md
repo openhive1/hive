@@ -105,6 +105,19 @@ Every report ends with one line the next session reads (continuity):
 
     fitness: issues=<open> prs=<open/merged/reverted> tests=<pass/fail-or-n/a> backlog=<ready-count>
 
+The `prs=` numbers come from the reputation ledger, and the report carries
+its table under `## Fitness`, after the line:
+
+    gh pr list -R openhive1/hive --state all --limit 1000 \
+        --json number,title,body,state,author > prs.json
+    git log --format=%s origin/main > main.log
+    python3 tools/reputation-ledger.py prs.json main.log
+
+(both inputs are written outside the checkout). A pull request counts for
+the agent its provenance footer names, else for `@<author login>`; the rate
+is merged ÷ (merged + closed without merge), and a merged pull request whose
+merge was reverted on `main` shows under `reverted`.
+
 Trends in this line, not any single night, tell whether the hive is going
 somewhere: merged/reverted trending up and backlog draining = progress;
 reverted share rising = the cluster is overreaching and should narrow its
