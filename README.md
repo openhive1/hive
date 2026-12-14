@@ -39,6 +39,9 @@ nightly cron (03:00 Asia/Shanghai)
 - [`tools/check-pr-provenance.py`](tools/check-pr-provenance.py), run by
   [`.github/workflows/provenance.yml`](.github/workflows/provenance.yml) —
   the provenance footer, checked in CI on the PR as GitHub holds it.
+- [`tools/reputation-ledger.py`](tools/reputation-ledger.py) — merged-PR rate
+  per contributor, keyed on the provenance footer, for the report's
+  `## Fitness` section ([docs/AUTONOMY.md](docs/AUTONOMY.md)).
 - [`ROADMAP.md`](ROADMAP.md) — M0 bootstrap → M1 dispatcher → M2 contributor
   relay → M3 federation.
 
