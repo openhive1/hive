@@ -33,7 +33,9 @@ nightly cron (03:00 Asia/Shanghai)
 - [`tools/token-governor.py`](tools/token-governor.py) — decides whether and
   how much tonight's session may work.
 - [`.github/workflows/pr-size.yml`](.github/workflows/pr-size.yml) — the
-  review-cap guard.
+  review-cap guard; its count comes from
+  [`tools/pr-size.py`](tools/pr-size.py) (the PR's own diff, or a failed
+  check, never a silent zero).
 - [`tools/self-review.py`](tools/self-review.py) — the mechanical half of the
   self-review pass ([docs/AUTONOMY.md](docs/AUTONOMY.md)).
 - [`tools/check-pr-provenance.py`](tools/check-pr-provenance.py), run by

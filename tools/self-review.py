@@ -81,7 +81,7 @@ INSTALL = re.compile(r"^\s*(?:sudo\s+)?(?:pip3?|npm|pnpm|yarn|apt-get|apt|brew|c
 MANIFESTS = ("requirements.txt", "requirements-dev.txt", "pyproject.toml", "package.json",
              "go.mod", "Cargo.toml", "Gemfile", "Pipfile", "setup.py", "setup.cfg")
 RULES_DOCS = ("AUTONOMY.md", "CONTRIBUTING.md")
-GATES = ("push.sh", "token-governor.py", "self-review.py", "check-pr-provenance.py")
+GATES = ("push.sh", "token-governor.py", "self-review.py", "check-pr-provenance.py", "pr-size.py")
 QUIET = {"rules": "no rules doc changed", "workflow": "no workflow changed",
          "gate": "no gate script changed", "roadmap": "ROADMAP.md untouched",
          "hosts": "no new host in the added lines", "deps": "no new dependency",
