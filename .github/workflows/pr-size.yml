@@ -1,5 +1,10 @@
 name: pr-size-guard
 
+# The count comes from tools/pr-size.py: the PR's own diff (merge base to
+# head), lock files excluded, and a failure to count fails this check instead
+# of posting zero. The cap itself is read below by the self-review pass, so it
+# stays in this file.
+
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -21,13 +26,7 @@ jobs:
         run: |
           base="${{ github.event.pull_request.base.sha }}"
           head="${{ github.event.pull_request.head.sha }}"
-          lines=$(git diff --numstat "$base" "$head" -- \
-            ':(exclude)*.lock' \
-            ':(exclude)**/package-lock.json' \
-            ':(exclude)**/pnpm-lock.yaml' \
-            ':(exclude)**/poetry.lock' \
-            | awk '{a+=$1; d+=$2} END {print a+d}')
-          echo "lines=${lines:-0}" >> "$GITHUB_OUTPUT"
+          python3 tools/pr-size.py --base "$base" --head "$head" >> "$GITHUB_OUTPUT"
 
       - name: Enforce cap
         uses: actions/github-script@v7
