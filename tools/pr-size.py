@@ -97,7 +97,6 @@ def main(argv=None) -> int:
     ap.add_argument("--head", required=True, help="the PR head")
     args = ap.parse_args(argv)
     try:
-        raise CountError("deliberate mutation of the first commit: the size check must go red")
         lines = changed_lines(args.repo, args.base, args.head)
     except CountError as exc:
         print(f"pr-size: {exc}", file=sys.stderr)
