@@ -11,7 +11,10 @@
 # in the remote URL, in git config, or in this repo.
 set -euo pipefail
 
-TOKEN=$(printf 'protocol=https\nhost=github.com\n\n' | git credential fill 2>/dev/null | sed -n 's/^password=//p')
+# A lookup that finds nothing makes git exit non-zero (128 with prompts off).
+# `|| true` lets that reach the check below; under set -e alone it ended the
+# script with git's code and no message.
+TOKEN=$(printf 'protocol=https\nhost=github.com\n\n' | git credential fill 2>/dev/null | sed -n 's/^password=//p') || true
 if [ -z "$TOKEN" ]; then
     echo "hive-push: no stored GitHub credential found" >&2
     exit 9
