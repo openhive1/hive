@@ -122,6 +122,37 @@ class SizeTests(RepoCase):
         size = self.check("size")
         self.assertEqual((size.level, "0 changed lines" in size.detail), ("PASS", True))
 
+    def rename_a_big_file(self):
+        """On a new branch off `main`, rename a 600-line file that `main` holds."""
+        self.git("checkout", "-q", "main")
+        self.write("big.txt", "x\n" * 600)
+        self.commit("add on main")
+        self.git("checkout", "-q", "-b", "pr")
+        self.git("mv", "big.txt", "moved.txt")
+        self.commit("rename")
+
+    def test_a_pure_rename_counts_what_the_size_guard_counts(self):
+        # pr-size.py, the count pr-size-guard posts, sees the rename: 0. A `--no-renames`
+        # sum sees the 600 lines twice and fails a rename that CI accepts.
+        self.rename_a_big_file()
+        size = self.check("size")
+        self.assertEqual((size.level, size.detail.startswith("0 changed lines")), ("PASS", True))
+
+    def test_an_edit_inside_a_rename_counts_its_own_lines(self):
+        self.rename_a_big_file()
+        self.write("moved.txt", "x\n" * 599 + "y\n")
+        self.commit("edit inside the rename")
+        self.assertTrue(self.check("size").detail.startswith("2 changed lines"))  # not 602
+
+    def test_a_count_that_cannot_be_made_is_a_review_error(self):
+        def refuse(repo, base, head):
+            raise sr.pr_size.CountError("no merge base between them")
+        counted = sr.pr_size.changed_lines
+        sr.pr_size.changed_lines = refuse
+        self.addCleanup(setattr, sr.pr_size, "changed_lines", counted)
+        with self.assertRaises(sr.ReviewError):
+            sr.review(str(self.repo), "main")
+
 
 class CharterAndCapTests(RepoCase):
     def test_untouched_charter_and_caps_pass(self):
