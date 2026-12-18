@@ -112,6 +112,7 @@ class SizeTests(RepoCase):
         self.commit()
         size = self.check("size")
         self.assertEqual((size.level, "1000 changed lines" in size.detail), ("PASS", True))
+        self.assertIn("(cap 1000;", size.detail)  # the cap the finding shows is the charter's
         self.write("big.txt", "x\n" * 601)
         self.commit()
         self.assertEqual(self.check("size").level, "FAIL")

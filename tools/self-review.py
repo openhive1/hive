@@ -9,7 +9,9 @@ description under `## Self-review`.
 
 Failing checks (exit 1), each with the CHARTER.md clause behind it:
 
-    size        §4.1  over 1000 changed lines, counted like pr-size-guard
+    size        §4.1  over 1000 changed lines, by the counter pr-size-guard
+                      runs (tools/pr-size.py): the number CI posts is the
+                      number here
     charter     §4    CHARTER.md is edited (charter changes are human-only)
     caps        §4.3  a governor threshold, an exit code, or the CI line cap
                       moves
@@ -46,11 +48,13 @@ _PROVENANCE = importlib.util.spec_from_file_location(
     "check_pr_provenance", Path(__file__).with_name("check-pr-provenance.py"))
 provenance = importlib.util.module_from_spec(_PROVENANCE)
 _PROVENANCE.loader.exec_module(provenance)
+# One changed-line count for both size gates: this tool reports it before the
+# PR exists, pr-size-guard (CI) reports it after, both from tools/pr-size.py.
+_SIZE = importlib.util.spec_from_file_location("pr_size", Path(__file__).with_name("pr-size.py"))
+pr_size = importlib.util.module_from_spec(_SIZE)
+_SIZE.loader.exec_module(pr_size)
 
 CAP = 1000  # CHARTER §4.1
-# What pr-size-guard passes to `git diff --numstat`, so the size here is the size CI counts.
-LOCK_EXCLUDES = (":(exclude)*.lock", ":(exclude)**/package-lock.json",
-                 ":(exclude)**/pnpm-lock.yaml", ":(exclude)**/poetry.lock")
 CHARTER = "CHARTER.md"
 GOVERNOR = "tools/token-governor.py"
 CAPS = ("FULL_BELOW", "TRIAGE_BELOW", "EXIT")  # CHARTER §4.3: a session may not raise its caps
@@ -124,11 +128,12 @@ def blob(repo: str, ref: str, path: str) -> str | None:
     return proc.stdout if proc.returncode == 0 else None
 
 
-def numstat(repo: str, base: str, *pathspec: str) -> list[tuple[str, int, int]]:
-    """(path, added, deleted) for every changed file; a binary file counts as 0."""
-    tail = ("--", *pathspec) if pathspec else ()
-    out = git(repo, "-c", "core.quotePath=false", "diff", "--numstat", "--no-renames",
-              f"{base}...HEAD", *tail)
+def numstat(repo: str, base: str) -> list[tuple[str, int, int]]:
+    """(path, added, deleted) for every changed file; a binary file counts as 0.
+
+    `--no-renames`, so both sides of a rename are rows of their own: the path
+    checks need them. (The size is not summed here; it comes from pr-size.py.)"""
+    out = git(repo, "-c", "core.quotePath=false", "diff", "--numstat", "--no-renames", f"{base}...HEAD")
     rows = []
     for line in out.splitlines():
         added, deleted, path = line.split("\t", 2)
@@ -352,7 +357,10 @@ def review(repo: str, base: str, body: str | None = None,
     changed = numstat(repo, merge_base)
     paths = [path for path, _, _ in changed]
     added = added_lines(repo, merge_base)
-    size = sum(a + d for _, a, d in numstat(repo, merge_base, *LOCK_EXCLUDES))
+    try:  # the call pr-size-guard makes, so the two counts cannot differ
+        size = pr_size.changed_lines(repo, base, "HEAD")
+    except pr_size.CountError as exc:
+        raise ReviewError(f"the diff cannot be counted: {exc}") from exc
     info = {"base": merge_base[:7], "base_ref": base,
             "head": git(repo, "rev-parse", "--short", "HEAD").strip(),
             "files": len(changed), "size": size,
@@ -362,7 +370,7 @@ def review(repo: str, base: str, body: str | None = None,
     findings: list[Finding] = []
 
     findings.append(Finding("PASS" if size <= CAP else "FAIL", "size",
-                            f"{size} changed lines (cap {CAP}, lockfiles excluded as in pr-size-guard)"))
+                            f"{size} changed lines (cap {CAP}; counted by tools/pr-size.py, as pr-size-guard does)"))
     edited = CHARTER in paths
     findings.append(Finding("FAIL" if edited else "PASS", "charter",
                             "CHARTER.md is edited; charter changes are human-only" if edited
