@@ -255,6 +255,15 @@ class MonitorReadTests(GovernorCase):
         _, reason = gov.read_monitor(CN_CREDS, urlopen=recording_opener(result=quota_body(pct=None)))
         self.assertIn("no numeric percentage", reason)
 
+    def test_non_finite_percentage_is_refused(self):
+        # json.loads accepts NaN / Infinity (non-standard JSON) and float()
+        # reads the string "-inf": none of them is a percentage.
+        for pct in (float("nan"), float("inf"), float("-inf"), "-inf"):
+            with self.subTest(pct=pct):
+                reading, reason = gov.read_monitor(CN_CREDS, urlopen=recording_opener(result=quota_body(pct=pct)))
+                self.assertIsNone(reading)
+                self.assertIn("non-finite percentage", reason)
+
 
 class CredentialTests(GovernorCase):
     def test_environment_key_picks_host_by_name(self):
@@ -369,6 +378,20 @@ class MainTests(GovernorCase):
         self.assertEqual(code, 2)
         self.assertEqual(verdict["work"], "misconfigured")
         self.assertIn("meter read failed", verdict["reason"])
+
+    def test_non_finite_live_percentage_is_misconfigured_never_full(self):
+        # -inf <= FULL_BELOW would read as `full`: an unusable meter reading
+        # must never become a budget (CHARTER §4.1).
+        self.may_use_urlopen = True
+        self.tripwire.side_effect = None
+        for pct in (float("nan"), float("inf"), float("-inf"), "-inf"):
+            with self.subTest(pct=pct):
+                self.tripwire.return_value = FakeResponse(quota_body(pct=pct))
+                with no_key_env(GLM_API_KEY=FAKE_KEY):
+                    code, verdict, _ = run_main(["--json"])
+                self.assertEqual((code, verdict["work"], verdict["used_pct"], verdict["window_reset"]),
+                                 (2, "misconfigured", None, None))
+                self.assertIn("non-finite percentage", verdict["reason"])
 
     def test_json_flag_emits_one_line(self):
         with no_key_env(GLM_USAGE_JSON='{"used_pct": 40}'):

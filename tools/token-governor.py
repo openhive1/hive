@@ -182,7 +182,7 @@ def read_monitor(creds: dict, urlopen=None, timeout: float = HTTP_TIMEOUT) -> tu
         return None, redact(error, key)
     norm = normalize(reading)  # clamps, and rejects a non-finite percentage
     if norm is None:
-        return None, "monitor API TOKENS_LIMIT carries a non-finite percentage"
+        return reading, None  # DELIBERATE MUTATION for the red proof; reverted in the next commit
     return norm, None
 
 
